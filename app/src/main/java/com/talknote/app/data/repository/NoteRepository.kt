@@ -10,7 +10,7 @@ interface NoteRepository {
     suspend fun addNote(
         title: String,
         content: String,
-        inputType: NoteInputType = NoteInputType.TEXT
+        inputType: NoteInputType? = null
     )
 
     suspend fun updateNote(

@@ -21,7 +21,7 @@ class RoomNoteRepository(
     override suspend fun addNote(
         title: String,
         content: String,
-        inputType: NoteInputType
+        inputType: NoteInputType?
     ) {
         val trimmedTitle = title.trim()
         val trimmedContent = content.trim()
@@ -35,7 +35,7 @@ class RoomNoteRepository(
             NoteEntity(
                 title = buildTitle(trimmedTitle, trimmedContent),
                 content = trimmedContent,
-                inputType = inputType.name,
+                inputType = inputType?.name,
                 isPinned = false,
                 createdAt = now,
                 updatedAt = now
@@ -77,9 +77,7 @@ class RoomNoteRepository(
         val existing = noteDao.findByInputTypeAndTitle(
             inputType = NoteInputType.WIDGET_VOICE.name,
             title = widgetTitle
-        ) ?: noteDao.findByTitle(widgetTitle)?.takeIf {
-            it.inputType == NoteInputType.VOICE.name || it.inputType == NoteInputType.WIDGET_VOICE.name
-        }
+        )
 
         if (existing == null) {
             noteDao.insert(
@@ -114,7 +112,7 @@ class RoomNoteRepository(
             title = title,
             content = content,
             updatedAtLabel = timestampFormatter.format(Date(updatedAt)),
-            inputType = NoteInputType.valueOf(inputType),
+            inputType = inputType.toNoteInputTypeOrNull(),
             isPinned = isPinned
         )
     }
@@ -137,6 +135,13 @@ class RoomNoteRepository(
         }
 
         return existingContent.trimEnd() + "\n" + appendedContent
+    }
+
+    private fun String?.toNoteInputTypeOrNull(): NoteInputType? {
+        return when (this) {
+            NoteInputType.WIDGET_VOICE.name -> NoteInputType.WIDGET_VOICE
+            else -> null
+        }
     }
 
     companion object {

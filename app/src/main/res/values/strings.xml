@@ -4,7 +4,6 @@
     <string name="note_list_subtitle">직접 작성한 메모를 로컬에 저장합니다</string>
     <string name="note_add">새 메모</string>
     <string name="note_pinned">고정</string>
-    <string name="note_type_voice">음성</string>
     <string name="note_type_widget_voice">위젯음성</string>
     <string name="note_type_text">텍스트</string>
     <string name="note_empty_title">메모가 없습니다</string>

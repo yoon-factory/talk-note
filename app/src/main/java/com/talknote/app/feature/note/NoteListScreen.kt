@@ -1,10 +1,12 @@
 package com.talknote.app.feature.note
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -125,15 +127,25 @@ private fun NoteCard(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = note.title,
-                style = MaterialTheme.typography.titleMedium.merge(
-                    TextStyle(lineHeight = 28.sp)
-                ),
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = note.title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium.merge(
+                        TextStyle(lineHeight = 28.sp)
+                    ),
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                note.inputType.badgeText()?.let { badgeText ->
+                    NoteTypeBadge(text = badgeText)
+                }
+            }
 
             Text(
                 text = note.content,
@@ -142,21 +154,33 @@ private fun NoteCard(
                 maxLines = 11,
                 overflow = TextOverflow.Ellipsis
             )
-
-            if (note.inputType == NoteInputType.VOICE) {
-                Text(
-                    text = stringResource(R.string.note_type_voice),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
-                )
-            } else if (note.inputType == NoteInputType.WIDGET_VOICE) {
-                Text(
-                    text = stringResource(R.string.note_type_widget_voice),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
-                )
-            }
         }
+    }
+}
+
+@Composable
+private fun NoteTypeBadge(text: String) {
+    Box(
+        modifier = Modifier
+            .background(
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f),
+                shape = RoundedCornerShape(10.dp)
+            )
+            .padding(horizontal = 8.dp, vertical = 5.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.surface
+        )
+    }
+}
+
+@Composable
+private fun NoteInputType?.badgeText(): String? {
+    return when (this) {
+        NoteInputType.WIDGET_VOICE -> stringResource(R.string.note_type_widget_voice)
+        null -> null
     }
 }
 
@@ -196,7 +220,7 @@ private fun NoteListScreenPreview() {
                         title = "확인",
                         content = "출퇴근 가방\n레노버 오피스 설치\n여름 바지\n차량 정리",
                         updatedAtLabel = "오늘 18:10",
-                        inputType = NoteInputType.TEXT,
+                        inputType = null,
                         isPinned = true
                     ),
                     Note(
@@ -211,14 +235,14 @@ private fun NoteListScreenPreview() {
                         title = "집",
                         content = "커뮤니티 지문인식\n접수번호 80228\n205동 2104호\n힐스테이트 화장실 비번",
                         updatedAtLabel = "오늘 15:10",
-                        inputType = NoteInputType.TEXT
+                        inputType = null
                     ),
                     Note(
                         id = 4,
                         title = "잡",
                         content = "시간청소\n회전근개\n스마트태그2\n차 건전지\n클로드 코드 ppt 만들기",
                         updatedAtLabel = "오늘 12:00",
-                        inputType = NoteInputType.TEXT
+                        inputType = null
                     )
                 ),
                 onNoteClick = {},
