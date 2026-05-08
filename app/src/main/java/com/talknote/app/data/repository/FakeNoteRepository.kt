@@ -2,10 +2,12 @@ package com.talknote.app.data.repository
 
 import com.talknote.app.data.model.Note
 import com.talknote.app.data.model.NoteInputType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 class FakeNoteRepository : NoteRepository {
-    override fun getNotes(): List<Note> {
-        return listOf(
+    override val notes: Flow<List<Note>> = flowOf(
+        listOf(
             Note(
                 id = 1,
                 title = "장보기",
@@ -29,5 +31,11 @@ class FakeNoteRepository : NoteRepository {
                 inputType = NoteInputType.VOICE
             )
         )
-    }
+    )
+
+    override suspend fun addNote(title: String, content: String, inputType: NoteInputType) = Unit
+
+    override suspend fun updateNote(noteId: Long, title: String, content: String) = Unit
+
+    override suspend fun deleteNote(noteId: Long) = Unit
 }
