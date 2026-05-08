@@ -54,6 +54,7 @@ fun NoteEditorScreen(
     description: String,
     initialTitle: String = "",
     initialContent: String = "",
+    isTitleEditable: Boolean = true,
     saveButtonText: String,
     onBackClick: () -> Unit,
     onPersistRequest: (title: String, content: String, navigateToList: Boolean) -> Unit,
@@ -156,16 +157,29 @@ fun NoteEditorScreen(
 
             OutlinedTextField(
                 value = title,
-                onValueChange = { title = it },
+                onValueChange = { updatedTitle ->
+                    if (isTitleEditable) {
+                        title = updatedTitle
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(text = stringResource(R.string.note_title_hint)) },
                 placeholder = { Text(text = stringResource(R.string.note_title_placeholder)) },
+                readOnly = !isTitleEditable,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Next
                 )
             )
+
+            if (!isTitleEditable) {
+                Text(
+                    text = stringResource(R.string.note_title_locked_widget_voice),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             OutlinedTextField(
                 value = content,
@@ -285,6 +299,7 @@ private fun NoteEditorScreenPreview() {
         NoteEditorScreen(
             screenTitle = "메모 작성",
             description = "제목은 비워둘 수 있고, 비우면 내용 앞부분으로 자동 생성됩니다.",
+            isTitleEditable = true,
             saveButtonText = "메모 저장",
             onBackClick = {},
             onPersistRequest = { _, _, _ -> }

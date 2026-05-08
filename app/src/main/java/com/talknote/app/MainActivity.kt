@@ -8,45 +8,54 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.talknote.app.data.model.Note
 import com.talknote.app.data.local.db.TalkNoteDatabase
+import com.talknote.app.data.model.Note
+import com.talknote.app.data.model.NoteInputType
 import com.talknote.app.data.repository.RoomNoteRepository
 import com.talknote.app.feature.note.NoteEditorScreen
 import com.talknote.app.feature.note.NoteListScreen
 import com.talknote.app.feature.note.NoteViewModel
 import com.talknote.app.feature.note.NoteViewModelFactory
 import com.talknote.app.ui.theme.TalknoteTheme
+import androidx.lifecycle.ViewModelProvider
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val noteViewModel: NoteViewModel by lazy {
+        val repository = RoomNoteRepository(
+            TalkNoteDatabase.getInstance(applicationContext).noteDao()
+        )
+        ViewModelProvider(
+            this,
+            NoteViewModelFactory(repository)
+        )[NoteViewModel::class.java]
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             TalknoteTheme {
-                TalkNoteApp(modifier = Modifier.fillMaxSize())
+                TalkNoteApp(
+                    noteViewModel = noteViewModel,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }
 }
 
 @Composable
-private fun TalkNoteApp(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val database = remember(context) { TalkNoteDatabase.getInstance(context) }
-    val repository = remember(database) { RoomNoteRepository(database.noteDao()) }
-    val noteViewModel: NoteViewModel = viewModel(
-        factory = NoteViewModelFactory(repository)
-    )
+private fun TalkNoteApp(
+    noteViewModel: NoteViewModel,
+    modifier: Modifier = Modifier
+) {
     val notes by noteViewModel.notes.collectAsState()
     var currentScreen by rememberSaveable { mutableStateOf(NoteScreen.LIST) }
     var selectedNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -72,9 +81,10 @@ private fun TalkNoteApp(modifier: Modifier = Modifier) {
         NoteScreen.CREATE -> {
             NoteEditorScreen(
                 modifier = modifier,
-                screenTitle = context.getString(R.string.note_editor_title),
-                description = context.getString(R.string.note_editor_description),
-                saveButtonText = context.getString(R.string.note_save_now),
+                screenTitle = "메모 작성",
+                description = "제목은 비워둘 수 있고, 비우면 내용 앞부분으로 자동 생성됩니다.",
+                isTitleEditable = true,
+                saveButtonText = "메모 저장",
                 onBackClick = { currentScreen = NoteScreen.LIST },
                 onPersistRequest = { title, content, navigateToList ->
                     persistCreatedNote(
@@ -103,11 +113,12 @@ private fun TalkNoteApp(modifier: Modifier = Modifier) {
             } else {
                 NoteEditorScreen(
                     modifier = modifier,
-                    screenTitle = context.getString(R.string.note_edit_title),
-                    description = context.getString(R.string.note_edit_description),
+                    screenTitle = "메모 수정",
+                    description = "내용을 수정한 뒤 저장하거나, 삭제 전에 한 번 더 확인할 수 있습니다.",
                     initialTitle = selectedNote.title,
                     initialContent = selectedNote.content,
-                    saveButtonText = context.getString(R.string.note_update_now),
+                    isTitleEditable = selectedNote.inputType != NoteInputType.WIDGET_VOICE,
+                    saveButtonText = "수정 저장",
                     onBackClick = { currentScreen = NoteScreen.LIST },
                     onPersistRequest = { title, content, navigateToList ->
                         persistEditedNote(

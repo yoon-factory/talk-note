@@ -13,6 +13,7 @@
     <string name="note_editor_description">제목은 비워둘 수 있고, 비우면 내용 앞부분으로 자동 생성됩니다.</string>
     <string name="note_title_hint">제목</string>
     <string name="note_title_placeholder">예: 오늘 할 일</string>
+    <string name="note_title_locked_widget_voice">위젯음성 메모의 제목은 날짜 기준으로 고정됩니다.</string>
     <string name="note_content_hint">내용</string>
     <string name="note_content_placeholder">메모 내용을 입력하세요</string>
     <string name="note_voice_input">음성으로 입력</string>
