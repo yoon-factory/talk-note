@@ -10,9 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,6 +48,10 @@ fun NoteListScreen(
     onAddNoteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val widgetVoiceNotes = notes.filter { it.inputType == NoteInputType.WIDGET_VOICE }
+    val regularNotes = notes.filter { it.inputType != NoteInputType.WIDGET_VOICE }
+    val regularNoteRows = regularNotes.chunked(2)
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -78,8 +81,7 @@ fun NoteListScreen(
                     .padding(innerPadding)
             )
         } else {
-            LazyVerticalStaggeredGrid(
-                columns = StaggeredGridCells.Fixed(2),
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
@@ -89,14 +91,35 @@ fun NoteListScreen(
                     end = 14.dp,
                     bottom = 92.dp
                 ),
-                verticalItemSpacing = 14.dp,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                items(items = notes, key = { it.id }) { note ->
+                items(items = widgetVoiceNotes, key = { it.id }) { note ->
                     NoteCard(
                         note = note,
                         onClick = { onNoteClick(note) }
                     )
+                }
+
+                items(
+                    items = regularNoteRows,
+                    key = { row -> row.joinToString(separator = "-") { it.id.toString() } }
+                ) { rowNotes ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        rowNotes.forEach { note ->
+                            NoteCard(
+                                note = note,
+                                onClick = { onNoteClick(note) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        if (rowNotes.size == 1) {
+                            Box(modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
             }
         }
@@ -106,10 +129,11 @@ fun NoteListScreen(
 @Composable
 private fun NoteCard(
     note: Note,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(NoteCardShape)
             .clickable(onClick = onClick),
