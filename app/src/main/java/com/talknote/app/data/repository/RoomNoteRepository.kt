@@ -7,7 +7,6 @@ import com.talknote.app.data.model.NoteInputType
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.Calendar
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -76,16 +75,18 @@ class RoomNoteRepository(
         val now = System.currentTimeMillis()
         val widgetTitle = buildWidgetVoiceTitle(now)
         val existing = noteDao.findByInputTypeAndTitle(
-            inputType = NoteInputType.VOICE.name,
+            inputType = NoteInputType.WIDGET_VOICE.name,
             title = widgetTitle
-        )
+        ) ?: noteDao.findByTitle(widgetTitle)?.takeIf {
+            it.inputType == NoteInputType.VOICE.name || it.inputType == NoteInputType.WIDGET_VOICE.name
+        }
 
         if (existing == null) {
             noteDao.insert(
                 NoteEntity(
                     title = widgetTitle,
                     content = trimmedContent,
-                    inputType = NoteInputType.VOICE.name,
+                    inputType = NoteInputType.WIDGET_VOICE.name,
                     isPinned = false,
                     createdAt = now,
                     updatedAt = now
@@ -96,6 +97,7 @@ class RoomNoteRepository(
 
         noteDao.update(
             existing.copy(
+                inputType = NoteInputType.WIDGET_VOICE.name,
                 content = appendToLastLine(existing.content, trimmedContent),
                 updatedAt = now
             )

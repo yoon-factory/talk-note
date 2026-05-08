@@ -149,6 +149,12 @@ private fun NoteCard(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
                 )
+            } else if (note.inputType == NoteInputType.WIDGET_VOICE) {
+                Text(
+                    text = stringResource(R.string.note_type_widget_voice),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+                )
             }
         }
     }
@@ -195,10 +201,10 @@ private fun NoteListScreenPreview() {
                     ),
                     Note(
                         id = 2,
-                        title = "프로젝트",
-                        content = "그날 산책 위치\n응강한굿\n밥체크\n\n메모 음성 어플 위젯으로 바로 메모\n스크랩 정리",
+                        title = "05월 08일 음성 메모",
+                        content = "그날 산책 위치\n응강한굿\n밥체크\n메모 음성 어플 위젯으로 바로 메모\n스크랩 정리",
                         updatedAtLabel = "오늘 16:25",
-                        inputType = NoteInputType.VOICE
+                        inputType = NoteInputType.WIDGET_VOICE
                     ),
                     Note(
                         id = 3,

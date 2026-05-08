@@ -22,6 +22,9 @@ interface NoteDao {
         title: String
     ): NoteEntity?
 
+    @Query("SELECT * FROM notes WHERE title = :title LIMIT 1")
+    suspend fun findByTitle(title: String): NoteEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(note: NoteEntity): Long
 
