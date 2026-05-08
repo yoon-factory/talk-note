@@ -94,20 +94,7 @@ fun NoteEditorScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(text = screenTitle) },
-                navigationIcon = {
-                    TextButton(onClick = onBackClick) {
-                        Text(text = stringResource(R.string.note_back))
-                    }
-                },
-                actions = {
-                    TextButton(
-                        onClick = { onSaveClick(title, content) },
-                        enabled = canSave
-                    ) {
-                        Text(text = stringResource(R.string.note_save))
-                    }
-                }
+                title = { Text(text = screenTitle) }
             )
         }
     ) { innerPadding ->
