@@ -15,7 +15,9 @@ class RoomNoteRepository(
 ) : NoteRepository {
 
     override val notes: Flow<List<Note>> = noteDao.observeAll().map { entities ->
-        entities.map { it.toModel() }
+        entities
+            .sortedWith(noteDisplayComparator)
+            .map { it.toModel() }
     }
 
     override suspend fun addNote(
@@ -147,5 +149,17 @@ class RoomNoteRepository(
     companion object {
         private val timestampFormatter = SimpleDateFormat("MM.dd HH:mm", Locale.KOREA)
         private val widgetTitleFormatter = SimpleDateFormat("MM월 dd일 음성 메모", Locale.KOREA)
+        private val noteDisplayComparator = Comparator<NoteEntity> { left, right ->
+            val leftIsWidgetVoice = left.inputType == NoteInputType.WIDGET_VOICE.name
+            val rightIsWidgetVoice = right.inputType == NoteInputType.WIDGET_VOICE.name
+
+            when {
+                leftIsWidgetVoice && rightIsWidgetVoice -> right.createdAt.compareTo(left.createdAt)
+                leftIsWidgetVoice && !rightIsWidgetVoice -> -1
+                !leftIsWidgetVoice && rightIsWidgetVoice -> 1
+                left.isPinned != right.isPinned -> right.isPinned.compareTo(left.isPinned)
+                else -> right.updatedAt.compareTo(left.updatedAt)
+            }
+        }
     }
 }
