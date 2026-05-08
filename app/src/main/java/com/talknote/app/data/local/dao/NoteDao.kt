@@ -16,6 +16,12 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE id = :noteId")
     suspend fun getById(noteId: Long): NoteEntity?
 
+    @Query("SELECT * FROM notes WHERE inputType = :inputType AND title = :title LIMIT 1")
+    suspend fun findByInputTypeAndTitle(
+        inputType: String,
+        title: String
+    ): NoteEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(note: NoteEntity): Long
 

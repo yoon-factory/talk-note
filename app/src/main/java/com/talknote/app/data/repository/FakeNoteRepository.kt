@@ -37,5 +37,7 @@ class FakeNoteRepository : NoteRepository {
 
     override suspend fun updateNote(noteId: Long, title: String, content: String) = Unit
 
+    override suspend fun appendWidgetVoiceNote(content: String) = Unit
+
     override suspend fun deleteNote(noteId: Long) = Unit
 }

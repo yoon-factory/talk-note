@@ -7,6 +7,7 @@ import com.talknote.app.data.model.NoteInputType
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.Calendar
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -65,6 +66,42 @@ class RoomNoteRepository(
         )
     }
 
+    override suspend fun appendWidgetVoiceNote(content: String) {
+        val trimmedContent = content.trim()
+
+        if (trimmedContent.isEmpty()) {
+            return
+        }
+
+        val now = System.currentTimeMillis()
+        val widgetTitle = buildWidgetVoiceTitle(now)
+        val existing = noteDao.findByInputTypeAndTitle(
+            inputType = NoteInputType.VOICE.name,
+            title = widgetTitle
+        )
+
+        if (existing == null) {
+            noteDao.insert(
+                NoteEntity(
+                    title = widgetTitle,
+                    content = trimmedContent,
+                    inputType = NoteInputType.VOICE.name,
+                    isPinned = false,
+                    createdAt = now,
+                    updatedAt = now
+                )
+            )
+            return
+        }
+
+        noteDao.update(
+            existing.copy(
+                content = appendToLastLine(existing.content, trimmedContent),
+                updatedAt = now
+            )
+        )
+    }
+
     override suspend fun deleteNote(noteId: Long) {
         noteDao.delete(noteId)
     }
@@ -88,7 +125,20 @@ class RoomNoteRepository(
         return content.take(16).ifBlank { "새 메모" }
     }
 
+    private fun buildWidgetVoiceTitle(timestamp: Long): String {
+        return widgetTitleFormatter.format(Date(timestamp))
+    }
+
+    private fun appendToLastLine(existingContent: String, appendedContent: String): String {
+        if (existingContent.isBlank()) {
+            return appendedContent
+        }
+
+        return existingContent.trimEnd() + "\n" + appendedContent
+    }
+
     companion object {
         private val timestampFormatter = SimpleDateFormat("MM.dd HH:mm", Locale.KOREA)
+        private val widgetTitleFormatter = SimpleDateFormat("MM월 dd일 음성 메모", Locale.KOREA)
     }
 }

@@ -19,5 +19,7 @@ interface NoteRepository {
         content: String
     )
 
+    suspend fun appendWidgetVoiceNote(content: String)
+
     suspend fun deleteNote(noteId: Long)
 }
