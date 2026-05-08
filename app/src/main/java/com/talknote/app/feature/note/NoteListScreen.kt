@@ -1,16 +1,16 @@
 package com.talknote.app.feature.note
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,14 +23,21 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.talknote.app.R
 import com.talknote.app.data.model.Note
 import com.talknote.app.data.model.NoteInputType
 import com.talknote.app.ui.theme.TalknoteTheme
+
+private val NoteCardShape = RoundedCornerShape(18.dp)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,18 +52,11 @@ fun NoteListScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = stringResource(R.string.note_list_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = stringResource(R.string.note_list_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.note_list_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             )
         },
@@ -76,12 +76,19 @@ fun NoteListScreen(
                     .padding(innerPadding)
             )
         } else {
-            LazyColumn(
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Fixed(2),
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = 14.dp,
+                    top = 10.dp,
+                    end = 14.dp,
+                    bottom = 92.dp
+                ),
+                verticalItemSpacing = 14.dp,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 items(items = notes, key = { it.id }) { note ->
                     NoteCard(
@@ -102,73 +109,48 @@ private fun NoteCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(NoteCardShape)
             .clickable(onClick = onClick),
+        shape = NoteCardShape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        border = BorderStroke(
+            width = 0.8.dp,
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.42f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = note.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = note.updatedAtLabel,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                NoteBadge(
-                    text = if (note.inputType == NoteInputType.VOICE) {
-                        stringResource(R.string.note_type_voice)
-                    } else {
-                        stringResource(R.string.note_type_text)
-                    }
-                )
-            }
+            Text(
+                text = note.title,
+                style = MaterialTheme.typography.titleMedium.merge(
+                    TextStyle(lineHeight = 28.sp)
+                ),
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
 
             Text(
                 text = note.content,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 11,
+                overflow = TextOverflow.Ellipsis
             )
 
-            if (note.isPinned) {
-                NoteBadge(text = stringResource(R.string.note_pinned))
+            if (note.inputType == NoteInputType.VOICE) {
+                Text(
+                    text = stringResource(R.string.note_type_voice),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun NoteBadge(text: String) {
-    Box(
-        modifier = Modifier
-            .background(
-                color = MaterialTheme.colorScheme.secondary,
-                shape = MaterialTheme.shapes.small
-            )
-            .padding(horizontal = 10.dp, vertical = 6.dp)
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSecondary
-        )
     }
 }
 
@@ -205,17 +187,31 @@ private fun NoteListScreenPreview() {
                 notes = listOf(
                     Note(
                         id = 1,
-                        title = "회의 메모",
-                        content = "위젯에서 빠르게 음성 입력을 시작하고 결과를 메모로 저장",
+                        title = "확인",
+                        content = "출퇴근 가방\n레노버 오피스 설치\n여름 바지\n차량 정리",
                         updatedAtLabel = "오늘 18:10",
-                        inputType = NoteInputType.VOICE,
+                        inputType = NoteInputType.TEXT,
                         isPinned = true
                     ),
                     Note(
                         id = 2,
-                        title = "할 일",
-                        content = "Room 연결, 음성 권한, 위젯 액션 설계",
+                        title = "프로젝트",
+                        content = "그날 산책 위치\n응강한굿\n밥체크\n\n메모 음성 어플 위젯으로 바로 메모\n스크랩 정리",
                         updatedAtLabel = "오늘 16:25",
+                        inputType = NoteInputType.VOICE
+                    ),
+                    Note(
+                        id = 3,
+                        title = "집",
+                        content = "커뮤니티 지문인식\n접수번호 80228\n205동 2104호\n힐스테이트 화장실 비번",
+                        updatedAtLabel = "오늘 15:10",
+                        inputType = NoteInputType.TEXT
+                    ),
+                    Note(
+                        id = 4,
+                        title = "잡",
+                        content = "시간청소\n회전근개\n스마트태그2\n차 건전지\n클로드 코드 ppt 만들기",
+                        updatedAtLabel = "오늘 12:00",
                         inputType = NoteInputType.TEXT
                     )
                 ),
