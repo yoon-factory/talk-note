@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Talknote</string>
     <string name="note_list_title">메모</string>
+    <string name="note_search_placeholder">메모 검색</string>
     <string name="note_list_subtitle">직접 작성한 메모를 로컬에 저장합니다</string>
     <string name="note_add">새 메모</string>
     <string name="note_pinned">고정</string>

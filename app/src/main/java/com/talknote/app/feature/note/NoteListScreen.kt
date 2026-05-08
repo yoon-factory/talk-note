@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -20,14 +23,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
@@ -39,6 +43,10 @@ import com.talknote.app.data.model.NoteInputType
 import com.talknote.app.ui.theme.TalknoteTheme
 
 private val NoteCardShape = RoundedCornerShape(18.dp)
+private val ListScreenBackground = Color(0xFFF1F2F6)
+private val SearchBarBackground = Color(0xFFFFFFFF)
+private val CardBackground = Color(0xFFFAFAFD)
+private val FabBlue = Color(0xFF5A6FAA)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,22 +62,21 @@ fun NoteListScreen(
 
     Scaffold(
         modifier = modifier,
+        containerColor = ListScreenBackground,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.note_list_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            )
+            ListTopBar()
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddNoteClick) {
+            FloatingActionButton(
+                onClick = onAddNoteClick,
+                containerColor = FabBlue,
+                contentColor = Color.White,
+                modifier = Modifier.size(72.dp)
+            ) {
                 Text(
-                    text = stringResource(R.string.note_add),
-                    modifier = Modifier.padding(horizontal = 18.dp)
+                    text = "+",
+                    style = MaterialTheme.typography.headlineLarge,
+                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -139,27 +146,28 @@ private fun NoteCard(
             .clickable(onClick = onClick),
         shape = NoteCardShape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = CardBackground
         ),
         border = BorderStroke(
-            width = 0.8.dp,
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.42f)
+            width = 1.dp,
+            color = Color(0xFFD2D4DC)
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top
             ) {
                 Text(
                     text = note.title,
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium.merge(
-                        TextStyle(lineHeight = 28.sp)
+                        TextStyle(lineHeight = 30.sp)
                     ),
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
@@ -173,11 +181,59 @@ private fun NoteCard(
 
             Text(
                 text = note.content,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 11,
+                style = MaterialTheme.typography.bodyLarge.merge(
+                    TextStyle(lineHeight = 22.sp)
+                ),
+                color = Color(0xFF5F626D),
+                maxLines = 5,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+@Composable
+private fun ListTopBar() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(ListScreenBackground)
+            .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = "☰",
+            style = MaterialTheme.typography.headlineSmall,
+            color = Color(0xFF535662)
+        )
+
+        Surface(
+            modifier = Modifier.weight(1f),
+            shape = RoundedCornerShape(30.dp),
+            color = SearchBarBackground,
+            shadowElevation = 0.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.note_search_placeholder),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color(0xFF4F525C)
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                Text(
+                    text = "☷",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color(0xFF535662)
+                )
+            }
         }
     }
 }
