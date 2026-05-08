@@ -22,16 +22,16 @@ class RoomNoteRepository(
         title: String,
         content: String,
         inputType: NoteInputType?
-    ) {
+    ): Long? {
         val trimmedTitle = title.trim()
         val trimmedContent = content.trim()
 
         if (trimmedTitle.isEmpty() && trimmedContent.isEmpty()) {
-            return
+            return null
         }
 
         val now = System.currentTimeMillis()
-        noteDao.insert(
+        return noteDao.insert(
             NoteEntity(
                 title = buildTitle(trimmedTitle, trimmedContent),
                 content = trimmedContent,

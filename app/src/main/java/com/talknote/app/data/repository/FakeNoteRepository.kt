@@ -33,7 +33,7 @@ class FakeNoteRepository : NoteRepository {
         )
     )
 
-    override suspend fun addNote(title: String, content: String, inputType: NoteInputType?) = Unit
+    override suspend fun addNote(title: String, content: String, inputType: NoteInputType?) = 1L
 
     override suspend fun updateNote(noteId: Long, title: String, content: String) = Unit
 

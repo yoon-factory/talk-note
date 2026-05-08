@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,10 +29,14 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -51,17 +56,55 @@ fun NoteEditorScreen(
     initialContent: String = "",
     saveButtonText: String,
     onBackClick: () -> Unit,
-    onSaveClick: (title: String, content: String) -> Unit,
+    onPersistRequest: (title: String, content: String, navigateToList: Boolean) -> Unit,
     onDeleteClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    BackHandler(onBack = onBackClick)
-
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var title by rememberSaveable(screenTitle, initialTitle) { mutableStateOf(initialTitle) }
     var content by rememberSaveable(screenTitle, initialContent) { mutableStateOf(initialContent) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     val canSave = title.isNotBlank() || content.isNotBlank()
+    var lastPersistedSnapshot by rememberSaveable(screenTitle, initialTitle, initialContent) {
+        mutableStateOf(editorSnapshot(initialTitle, initialContent))
+    }
+    val latestTitle by rememberUpdatedState(title)
+    val latestContent by rememberUpdatedState(content)
+    val latestPersistRequest by rememberUpdatedState(onPersistRequest)
+
+    fun persistIfNeeded(navigateToList: Boolean) {
+        val snapshot = editorSnapshot(title, content)
+        if (snapshot == lastPersistedSnapshot) {
+            return
+        }
+
+        lastPersistedSnapshot = snapshot
+        latestPersistRequest(title, content, navigateToList)
+    }
+
+    BackHandler {
+        persistIfNeeded(navigateToList = true)
+        onBackClick()
+    }
+
+    DisposableEffect(lifecycleOwner, screenTitle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                val snapshot = editorSnapshot(latestTitle, latestContent)
+                if (snapshot != lastPersistedSnapshot) {
+                    lastPersistedSnapshot = snapshot
+                    latestPersistRequest(latestTitle, latestContent, false)
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
     val speechRecognizerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -187,7 +230,10 @@ fun NoteEditorScreen(
                 }
 
                 Button(
-                    onClick = { onSaveClick(title, content) },
+                    onClick = {
+                        persistIfNeeded(navigateToList = true)
+                        onBackClick()
+                    },
                     enabled = canSave,
                     modifier = Modifier.weight(1f)
                 ) {
@@ -241,7 +287,11 @@ private fun NoteEditorScreenPreview() {
             description = "제목은 비워둘 수 있고, 비우면 내용 앞부분으로 자동 생성됩니다.",
             saveButtonText = "메모 저장",
             onBackClick = {},
-            onSaveClick = { _, _ -> }
+            onPersistRequest = { _, _, _ -> }
         )
     }
+}
+
+private fun editorSnapshot(title: String, content: String): String {
+    return title.trim() + "\u0000" + content.trim()
 }

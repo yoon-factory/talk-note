@@ -19,8 +19,8 @@ class NoteViewModel(
         initialValue = emptyList()
     )
 
-    suspend fun addNote(title: String, content: String) {
-        noteRepository.addNote(
+    suspend fun addNote(title: String, content: String): Long? {
+        return noteRepository.addNote(
             title = title,
             content = content
         )

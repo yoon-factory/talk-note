@@ -76,10 +76,22 @@ private fun TalkNoteApp(modifier: Modifier = Modifier) {
                 description = context.getString(R.string.note_editor_description),
                 saveButtonText = context.getString(R.string.note_save_now),
                 onBackClick = { currentScreen = NoteScreen.LIST },
-                onSaveClick = { title, content ->
-                    coroutineScope.launch {
-                        noteViewModel.addNote(title = title, content = content)
-                        currentScreen = NoteScreen.LIST
+                onPersistRequest = { title, content, navigateToList ->
+                    persistCreatedNote(
+                        title = title,
+                        content = content,
+                        navigateToList = navigateToList,
+                        noteViewModel = noteViewModel,
+                        coroutineScope = coroutineScope
+                    ) { createdNoteId ->
+                        if (createdNoteId != null) {
+                            selectedNoteId = createdNoteId
+                            currentScreen = if (navigateToList) {
+                                NoteScreen.LIST
+                            } else {
+                                NoteScreen.EDIT
+                            }
+                        }
                     }
                 }
             )
@@ -97,15 +109,17 @@ private fun TalkNoteApp(modifier: Modifier = Modifier) {
                     initialContent = selectedNote.content,
                     saveButtonText = context.getString(R.string.note_update_now),
                     onBackClick = { currentScreen = NoteScreen.LIST },
-                    onSaveClick = { title, content ->
-                        saveEditedNote(
+                    onPersistRequest = { title, content, navigateToList ->
+                        persistEditedNote(
                             note = selectedNote,
                             title = title,
                             content = content,
                             noteViewModel = noteViewModel,
                             coroutineScope = coroutineScope
                         ) {
-                            currentScreen = NoteScreen.LIST
+                            if (navigateToList) {
+                                currentScreen = NoteScreen.LIST
+                            }
                         }
                     },
                     onDeleteClick = {
@@ -142,7 +156,24 @@ private enum class NoteScreen {
     EDIT
 }
 
-private fun saveEditedNote(
+private fun persistCreatedNote(
+    title: String,
+    content: String,
+    navigateToList: Boolean,
+    noteViewModel: NoteViewModel,
+    coroutineScope: kotlinx.coroutines.CoroutineScope,
+    onComplete: (Long?) -> Unit
+) {
+    coroutineScope.launch {
+        val createdNoteId = noteViewModel.addNote(
+            title = title,
+            content = content
+        )
+        onComplete(createdNoteId)
+    }
+}
+
+private fun persistEditedNote(
     note: Note,
     title: String,
     content: String,

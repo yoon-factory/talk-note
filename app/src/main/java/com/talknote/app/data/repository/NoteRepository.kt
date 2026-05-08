@@ -11,7 +11,7 @@ interface NoteRepository {
         title: String,
         content: String,
         inputType: NoteInputType? = null
-    )
+    ): Long?
 
     suspend fun updateNote(
         noteId: Long,
